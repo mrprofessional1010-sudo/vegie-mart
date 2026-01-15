@@ -1,0 +1,71 @@
+﻿
+> vegir-mart-web@0.0.0 lint
+> eslint .
+
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\components\BottomNav.jsx
+  20:36  error  'Icon' is defined but never used  no-unused-vars
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\context\AuthContext.jsx
+   5:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-refresh/only-export-components
+  15:13  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  13 |         const savedUser = localStorage.getItem('user');
+  14 |         if (savedUser) {
+> 15 |             setUser(JSON.parse(savedUser));
+     |             ^^^^^^^ Avoid calling setState() directly within an effect
+  16 |         }
+  17 |         setLoading(false);
+  18 |     }, []);  react-hooks/set-state-in-effect
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\context\CartContext.jsx
+   5:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  12:18  error  'e' is defined but never used                                                                                                   no-unused-vars
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\context\ProductContext.jsx
+   6:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-refresh/only-export-components
+  16:13  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  14 |         if (savedProducts) {
+  15 |             const parsedProducts = JSON.parse(savedProducts);
+> 16 |             setAllProducts([...initialProducts, ...parsedProducts]);
+     |             ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  17 |         }
+  18 |     }, []);
+  19 |  react-hooks/set-state-in-effect
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\context\ThemeContext.jsx
+  5:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\pages\Search.jsx
+  16:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  14 |
+  15 |   useEffect(() => {
+> 16 |     setActiveCategory(searchParams.get('category') || 'all');
+     |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  17 |   }, [searchParams]);
+  18 |
+  19 |   const filteredProducts = products.filter(product => {  react-hooks/set-state-in-effect
+  26:9  error  'handleCategoryClick' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           no-unused-vars
+
+Γ£û 10 problems (10 errors, 0 warnings)
+
