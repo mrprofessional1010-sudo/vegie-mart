@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Smartphone, Mail, Lock, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const Auth = () => {
+    const { t } = useTranslation();
     const { login } = useAuth();
     const navigate = useNavigate();
 
@@ -54,9 +56,9 @@ const Auth = () => {
         <div className="auth-page flex-center">
             <div className="auth-card card">
                 <div className="logo-area">🌿</div>
-                <h2>{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
+                <h2>{isLogin ? t('auth.welcomeBack') : t('auth.createAccount')}</h2>
                 <p className="subtitle">
-                    {isLogin ? 'Login to continue shopping' : 'Sign up to get started'}
+                    {isLogin ? t('auth.loginSubtitle') : t('auth.signupSubtitle')}
                 </p>
 
                 <div className="role-selector mb-4">
@@ -64,20 +66,20 @@ const Auth = () => {
                         className={`role-btn ${role === 'buyer' ? 'active' : ''}`}
                         onClick={() => setRole('buyer')}
                     >
-                        Buyer 🛒
+                        {t('profile.buyer')} 🛒
                     </button>
                     <button
                         className={`role-btn ${role === 'seller' ? 'active' : ''}`}
                         onClick={() => setRole('seller')}
                     >
-                        Seller 🌾
+                        {t('profile.seller')} 🌾
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     {!isLogin && (
                         <div className="input-group">
-                            <label><User size={16} /> Name</label>
+                            <label><User size={16} /> {t('profile.fullName')}</label>
                             <input
                                 type="text"
                                 name="name"
@@ -89,7 +91,7 @@ const Auth = () => {
                     )}
 
                     <div className="input-group">
-                        <label><Smartphone size={16} /> Mobile Number</label>
+                        <label><Smartphone size={16} /> {t('profile.mobileNumber')}</label>
                         <div className="phone-input-wrapper">
                             <span>+91</span>
                             <input
@@ -116,7 +118,7 @@ const Auth = () => {
                     )}
 
                     <div className="input-group">
-                        <label><Lock size={16} /> Password</label>
+                        <label><Lock size={16} /> {t('auth.password')}</label>
                         <input
                             type="password"
                             name="password"
@@ -129,14 +131,14 @@ const Auth = () => {
                     {error && <p className="error-msg">{error}</p>}
 
                     <button className="btn btn-primary w-100 mt-2">
-                        {isLogin ? 'Login' : 'Sign Up'}
+                        {isLogin ? t('auth.login') : t('auth.signUp')}
                     </button>
                 </form>
 
                 <p className="toggle-auth">
-                    {isLogin ? "Don't have an account? " : "Already have an account? "}
+                    {isLogin ? t('auth.noAccount') : t('auth.hasAccount')}
                     <span onClick={() => { setIsLogin(!isLogin); setError(''); }}>
-                        {isLogin ? 'Sign Up' : 'Login'}
+                        {isLogin ? t('auth.signUp') : t('auth.login')}
                     </span>
                 </p>
             </div>

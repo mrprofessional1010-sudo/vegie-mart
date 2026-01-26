@@ -1,19 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ShoppingBag } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const OrderSuccess = () => {
+    const { t } = useTranslation();
     return (
         <div className="success-page flex-center">
             <div className="success-card card fade-in text-center">
                 <div className="icon-circle">
                     <Check size={48} strokeWidth={3} />
                 </div>
-                <h2>Order Placed!</h2>
-                <p>Your order has been confirmed successfully.</p>
+                <h2>{t('orderSuccess.title')}</h2>
+                <p>{t('orderSuccess.message')}</p>
                 <div className="divider"></div>
                 <Link to="/" className="btn btn-primary w-100 flex-center gap-2">
-                    <ShoppingBag size={20} /> Continue Shopping
+                    <ShoppingBag size={20} /> {t('cart.startShopping')}
                 </Link>
             </div>
 

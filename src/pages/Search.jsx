@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
+import { useTranslation } from 'react-i18next';
 import ProductCard from '../components/ProductCard';
 import { Search as SearchIcon } from 'lucide-react';
 
 const Search = () => {
+  const { t } = useTranslation();
   const { products } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
@@ -35,7 +37,7 @@ const Search = () => {
           <SearchIcon size={20} className="search-icon" />
           <input
             type="text"
-            placeholder="Search for vegetables, fruits..."
+            placeholder={t('home.searchPlaceholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -60,7 +62,7 @@ const Search = () => {
           )
         ) : (
           <div className="search-placeholder text-center mt-4">
-            <p style={{ color: 'var(--text-secondary)' }}>Type to search...</p>
+            <p style={{ color: 'var(--text-secondary)' }}>{t('home.typeToSearch')}</p>
           </div>
         )}
       </div>

@@ -2,10 +2,13 @@ import React, { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useProducts } from '../context/ProductContext';
-import { User, Moon, Sun, LogOut, Plus, Upload, X, Box, Leaf, MapPin, Package, Trash2 } from 'lucide-react';
+import { User, Moon, Sun, LogOut, Plus, Upload, X, Box, Leaf, MapPin, Package, Trash2, Languages } from 'lucide-react';
 import OrdersModal from '../components/OrdersModal';
+import LanguageSelectorModal from '../components/LanguageSelectorModal';
+import { useTranslation } from 'react-i18next';
 
 const SellerForm = ({ onClose }) => {
+    const { t } = useTranslation();
     const { addProduct } = useProducts();
     const [formData, setFormData] = useState({ name: '', price: '', category: 'Vegetables', quantity: '', description: '' });
     const [imagePreview, setImagePreview] = useState(null);
@@ -35,7 +38,7 @@ const SellerForm = ({ onClose }) => {
             image: imagePreview || 'https://images.unsplash.com/photo-1595855709915-d7b21f35b242?auto=format&fit=crop&w=300&q=80'
         });
 
-        alert('Listing Published!');
+        alert(t('profile.listingPublished'));
         setFormData({ name: '', price: '', category: 'Vegetables', quantity: '', description: '' });
         setImagePreview(null);
         if (onClose) onClose();
@@ -44,13 +47,13 @@ const SellerForm = ({ onClose }) => {
     return (
         <form onSubmit={handleSubmit} className="seller-form fade-in">
             <div className="flex justify-between items-center mb-3">
-                <h4 className="section-title m-0">Your Listing 📝</h4>
+                <h4 className="section-title m-0">{t('profile.yourListing')} 📝</h4>
                 {onClose && <button type="button" onClick={onClose} className="text-secondary"><X size={20} /></button>}
             </div>
 
             <div className="form-group">
                 <input
-                    type="text" placeholder="Product Name (e.g. Fresh Mint)"
+                    type="text" placeholder={t('profile.productName')}
                     value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })}
                     required
                 />
@@ -58,7 +61,7 @@ const SellerForm = ({ onClose }) => {
 
             <div className="form-group">
                 <input
-                    type="number" placeholder="Price (₹)"
+                    type="number" placeholder={t('profile.price')}
                     value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })}
                     required
                 />
@@ -70,13 +73,13 @@ const SellerForm = ({ onClose }) => {
                         value={formData.category}
                         onChange={e => setFormData({ ...formData, category: e.target.value })}
                     >
-                        <option value="Vegetables">Vegetables</option>
-                        <option value="Fruits">Fruits</option>
+                        <option value="Vegetables">{t('profile.vegetables')}</option>
+                        <option value="Fruits">{t('profile.fruits')}</option>
                     </select>
                 </div>
                 <div className="form-group flex-1">
                     <input
-                        type="number" placeholder="Qty (kg)"
+                        type="number" placeholder={t('profile.quantity')}
                         value={formData.quantity} onChange={e => setFormData({ ...formData, quantity: e.target.value })}
                         required
                     />
@@ -85,7 +88,7 @@ const SellerForm = ({ onClose }) => {
 
             <div className="form-group">
                 <textarea
-                    placeholder="Description"
+                    placeholder={t('profile.description')}
                     rows="2"
                     value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })}
                 ></textarea>
@@ -94,7 +97,7 @@ const SellerForm = ({ onClose }) => {
             <label className="file-upload-label">
                 <input type="file" accept="image/*" hidden onChange={handleImageChange} />
                 <div className="flex-center gap-2">
-                    <Upload size={16} /> {imagePreview ? 'Change Image' : 'Upload Image'}
+                    <Upload size={16} /> {imagePreview ? t('profile.changeImage') : t('profile.uploadImage')}
                 </div>
             </label>
             {imagePreview && (
@@ -104,18 +107,20 @@ const SellerForm = ({ onClose }) => {
             )}
 
             <button className="btn btn-primary w-100 flex-center gap-2">
-                <Plus size={18} /> Add Product
+                <Plus size={18} /> {t('profile.addProduct')}
             </button>
         </form>
     );
 };
 
 const Profile = () => {
+    const { t } = useTranslation();
     const { isDarkMode, toggleTheme } = useTheme();
     const { user, logout, updateUser } = useAuth();
     const { products, deleteProduct } = useProducts();
     const [showForm, setShowForm] = useState(false);
     const [showAddressForm, setShowAddressForm] = useState(false);
+    const [showLanguageModal, setShowLanguageModal] = useState(false);
     const [showOrders, setShowOrders] = useState(false);
     const [ordersMode, setOrdersMode] = useState('buying'); // 'buying' or 'selling'
 
@@ -127,7 +132,7 @@ const Profile = () => {
             {/* Header / User Card */}
             <div className="user-card-header">
                 <div className="uc-info">
-                    <h2>{user?.name || 'User'} <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>({user?.role === 'seller' ? 'Seller' : 'Buyer'})</span></h2>
+                    <h2>{user?.name || 'User'} <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>({user?.role === 'seller' ? t('profile.seller') : t('profile.buyer')})</span></h2>
                     <p>{user?.phone}</p>
                     {user?.email && <p className="email">{user?.email}</p>}
                 </div>
@@ -144,24 +149,24 @@ const Profile = () => {
                         <div className="dash-card">
                             <div className="dc-icon icon-box"><Box size={24} /></div>
                             <div className="dc-val">{myProducts.length}</div>
-                            <div className="dc-label">Total Listings</div>
+                            <div className="dc-label">{t('profile.totalListings')}</div>
                         </div>
                         <div className="dash-card">
                             <div className="dc-icon icon-leaf"><Leaf size={24} /></div>
                             <div className="dc-val">{myProducts.length}</div>
-                            <div className="dc-label">Active Listings</div>
+                            <div className="dc-label">{t('profile.activeListings')}</div>
                         </div>
                         <div className="dash-card" onClick={() => { setOrdersMode('selling'); setShowOrders(true); }}>
                             <div className="dc-icon icon-time"><Package size={24} /></div>
                             <div className="dc-val">2</div>
-                            <div className="dc-label">New Orders</div>
+                            <div className="dc-label">{t('profile.newOrders')}</div>
                         </div>
                     </div>
 
                     {/* Add Button */}
                     {!showForm && (
                         <button className="add-listing-btn" onClick={() => setShowForm(true)}>
-                            <Plus size={20} /> Add New Listing
+                            <Plus size={20} /> {t('profile.addNewListing')}
                         </button>
                     )}
 
@@ -174,7 +179,7 @@ const Profile = () => {
 
                     {/* Listings Section */}
                     <div className="my-listings-section">
-                        <h3 className="section-header">My Listings</h3>
+                        <h3 className="section-header">{t('profile.myListings')}</h3>
                         {myProducts.length > 0 ? (
                             <div className="listings-grid">
                                 {myProducts.map((item, index) => (
@@ -193,7 +198,7 @@ const Profile = () => {
                                             className="delete-list-btn"
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                if (window.confirm('Are you sure you want to remove this listing?')) {
+                                                if (window.confirm(t('profile.deleteConfirmation'))) {
                                                     deleteProduct(item.id);
                                                 }
                                             }}
@@ -208,8 +213,8 @@ const Profile = () => {
                                 <div className="empty-icon-circle">
                                     <Box size={32} />
                                 </div>
-                                <h4>No listings yet</h4>
-                                <p>Start selling your fresh produce by adding your first listing</p>
+                                <h4>{t('profile.noListings')}</h4>
+                                <p>{t('profile.startSelling')}</p>
                             </div>
                         )}
                     </div>
@@ -221,29 +226,36 @@ const Profile = () => {
                 <div className="setting-row" onClick={toggleTheme}>
                     <div className="flex items-center gap-3">
                         {isDarkMode ? <Moon size={18} /> : <Sun size={18} />}
-                        <span>Dark Mode</span>
+                        <span>{t('settings.darkMode')}</span>
                     </div>
                     <div className={`mini-switch ${isDarkMode ? 'on' : ''}`}></div>
+                </div>
+
+                <div className="setting-row" onClick={() => setShowLanguageModal(true)}>
+                    <div className="flex items-center gap-3">
+                        <Languages size={18} />
+                        <span>{t('settings.language')}</span>
+                    </div>
                 </div>
 
                 <div className="setting-row" onClick={() => { setOrdersMode('buying'); setShowOrders(true); }}>
                     <div className="flex items-center gap-3">
                         <Package size={18} />
-                        <span>Your Orders</span>
+                        <span>{t('settings.yourOrders')}</span>
                     </div>
                 </div>
 
                 <div className="setting-row" onClick={() => setShowAddressForm(true)}>
                     <div className="flex items-center gap-3">
                         <MapPin size={18} />
-                        <span>Address</span>
+                        <span>{t('settings.address')}</span>
                     </div>
                 </div>
 
                 <div className="setting-row text-red" onClick={logout}>
                     <div className="flex items-center gap-3">
                         <LogOut size={18} />
-                        <span>Log Out</span>
+                        <span>{t('settings.logOut')}</span>
                     </div>
                 </div>
             </div>
@@ -253,7 +265,7 @@ const Profile = () => {
                 <div className="modal-overlay fade-in">
                     <div className="modal-content card" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
                         <div className="flex justify-between items-center mb-4 sticky-header">
-                            <h3 className="section-header m-0">Delivery Address 📍</h3>
+                            <h3 className="section-header m-0">{t('profile.deliveryAddress')} 📍</h3>
                             <button onClick={() => setShowAddressForm(false)} className="text-secondary p-0 bg-transparent border-0"><X size={24} /></button>
                         </div>
 
@@ -281,67 +293,67 @@ const Profile = () => {
                             className="address-form"
                         >
                             {/* Contact Details */}
-                            <h5 className="form-section-title">Contact Details</h5>
+                            <h5 className="form-section-title">{t('profile.contactDetails')}</h5>
                             <div className="form-group mb-3">
-                                <label className="field-label">Full Name</label>
+                                <label className="field-label">{t('profile.fullName')}</label>
                                 <input className="input-field" name="fullName" defaultValue={user?.address?.fullName} placeholder="John Doe" required />
                             </div>
                             <div className="flex gap-3 mb-3">
                                 <div className="form-group flex-1">
-                                    <label className="field-label">Mobile Number</label>
+                                    <label className="field-label">{t('profile.mobileNumber')}</label>
                                     <input className="input-field" name="mobile" type="tel" defaultValue={user?.address?.mobile} placeholder="+91 9876543210" required />
                                 </div>
                                 <div className="form-group flex-1">
-                                    <label className="field-label">Alt. Mobile</label>
+                                    <label className="field-label">{t('profile.altMobile')}</label>
                                     <input className="input-field" name="altMobile" type="tel" defaultValue={user?.address?.altMobile} placeholder="Optional" />
                                 </div>
                             </div>
 
                             {/* Address Details */}
-                            <h5 className="form-section-title mt-2">Address Details</h5>
+                            <h5 className="form-section-title mt-2">{t('profile.addressDetails')}</h5>
                             <div className="flex gap-3 mb-3">
                                 <div className="form-group flex-1">
-                                    <label className="field-label">House / Flat No.</label>
+                                    <label className="field-label">{t('profile.houseNo')}</label>
                                     <input className="input-field" name="houseNo" defaultValue={user?.address?.houseNo} placeholder="e.g. A-402" required />
                                 </div>
                                 <div className="form-group flex-1">
-                                    <label className="field-label">PIN Code</label>
+                                    <label className="field-label">{t('profile.pinCode')}</label>
                                     <input className="input-field" name="zip" type="number" defaultValue={user?.address?.zip} placeholder="e.g. 560001" required />
                                 </div>
                             </div>
 
                             <div className="form-group mb-3">
-                                <label className="field-label">Street / Road</label>
+                                <label className="field-label">{t('profile.street')}</label>
                                 <input className="input-field" name="street" defaultValue={user?.address?.street} placeholder="e.g. MG Road, Indiranagar" required />
                             </div>
 
                             <div className="form-group mb-3">
-                                <label className="field-label">Area / Locality</label>
+                                <label className="field-label">{t('profile.area')}</label>
                                 <input className="input-field" name="area" defaultValue={user?.address?.area} placeholder="e.g. Near Central Park" required />
                             </div>
 
                             <div className="form-group mb-3">
-                                <label className="field-label">Landmark</label>
+                                <label className="field-label">{t('profile.landmark')}</label>
                                 <input className="input-field" name="landmark" defaultValue={user?.address?.landmark} placeholder="e.g. Behind Siva Temple" />
                             </div>
 
                             <div className="flex gap-3 mb-3">
                                 <div className="form-group flex-1">
-                                    <label className="field-label">City</label>
+                                    <label className="field-label">{t('profile.city')}</label>
                                     <input className="input-field" name="city" defaultValue={user?.address?.city} placeholder="e.g. Bangalore" required />
                                 </div>
                                 <div className="form-group flex-1">
-                                    <label className="field-label">State</label>
+                                    <label className="field-label">{t('profile.state')}</label>
                                     <input className="input-field" name="state" defaultValue={user?.address?.state} placeholder="e.g. Karnataka" required />
                                 </div>
                             </div>
                             <div className="form-group mb-3">
-                                <label className="field-label">Country</label>
+                                <label className="field-label">{t('profile.country')}</label>
                                 <input className="input-field" name="country" defaultValue={user?.address?.country || 'India'} placeholder="e.g. India" required />
                             </div>
 
                             {/* Address Type */}
-                            <h5 className="form-section-title mt-2">Save as</h5>
+                            <h5 className="form-section-title mt-2">{t('profile.saveAs')}</h5>
                             <div className="address-type-group flex gap-3 mb-4">
                                 {['Home', 'Office', 'Other'].map((type) => (
                                     <label key={type} className="address-type-option flex-1">
@@ -351,12 +363,12 @@ const Profile = () => {
                                             value={type}
                                             defaultChecked={user?.address?.addressType === type || type === 'Home'}
                                         />
-                                        <span className="type-pill">{type}</span>
+                                        <span className="type-pill">{t(`profile.${type.toLowerCase()}`)}</span>
                                     </label>
                                 ))}
                             </div>
 
-                            <button type="submit" className="btn btn-primary w-100 py-3 font-bold text-lg shadow-md">Save Address</button>
+                            <button type="submit" className="btn btn-primary w-100 py-3 font-bold text-lg shadow-md">{t('profile.saveAddress')}</button>
                         </form>
                     </div>
                 </div>
@@ -364,6 +376,9 @@ const Profile = () => {
 
             {/* Orders Modal */}
             {showOrders && <OrdersModal onClose={() => setShowOrders(false)} mode={ordersMode} />}
+
+            {/* Language Modal */}
+            {showLanguageModal && <LanguageSelectorModal onClose={() => setShowLanguageModal(false)} />}
 
             <style>{`
         .profile-page { padding-top: 20px; }

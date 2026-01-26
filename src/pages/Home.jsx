@@ -2,8 +2,10 @@ import React from 'react';
 import { useProducts } from '../context/ProductContext';
 import ProductCard from '../components/ProductCard';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
+  const { t } = useTranslation();
   const { products } = useProducts();
   return (
     <div className="home-page pb-20">
@@ -11,7 +13,7 @@ const Home = () => {
       <header className="home-header">
         <h1 className="brand-title">VegieMart 🌿</h1>
         <Link to="/search" className="search-bar-placeholder">
-          <span>Search fresh vegetables...</span>
+          <span>{t('home.searchPlaceholder')}</span>
         </Link>
       </header>
 

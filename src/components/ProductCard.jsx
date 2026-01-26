@@ -2,8 +2,10 @@ import React from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const ProductCard = ({ product }) => {
+  const { t } = useTranslation();
   const { addToCart, updateQuantity, cartItems } = useCart();
 
   const cartItem = cartItems.find(item => item.id === product.id);
@@ -16,8 +18,8 @@ const ProductCard = ({ product }) => {
       </div>
       <div className="card-content">
         <div className="product-info">
-          <h3 className="product-title">{product.name}</h3>
-          <p className="product-category">{product.category}</p>
+          <h3 className="product-title">{t(`products.${product.name}`, product.name)}</h3>
+          <p className="product-category">{t(`categories.${product.category}`, product.category)}</p>
         </div>
 
         <div className="product-footer">
@@ -45,7 +47,7 @@ const ProductCard = ({ product }) => {
             <button
               className="add-btn"
               onClick={(e) => { e.preventDefault(); addToCart(product); }}
-              aria-label={`Add ${product.name} to cart`}
+              aria-label={`${t('common.add')} ${product.name} ${t('common.toCart')}`}
             >
               <Plus size={20} />
             </button>

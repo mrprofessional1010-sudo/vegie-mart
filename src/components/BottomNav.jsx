@@ -2,16 +2,19 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Home, Search, ShoppingCart, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useTranslation } from 'react-i18next';
 
 const BottomNav = () => {
   const { getCartCount } = useCart();
   const count = getCartCount();
 
+  const { t } = useTranslation();
+
   const navItems = [
-    { to: '/', icon: Home, label: 'Home' },
-    { to: '/search', icon: Search, label: 'Search' },
-    { to: '/cart', icon: ShoppingCart, label: 'Cart' },
-    { to: '/profile', icon: User, label: 'Profile' },
+    { to: '/', icon: Home, label: t('nav.home') },
+    { to: '/search', icon: Search, label: t('nav.search') },
+    { to: '/cart', icon: ShoppingCart, label: t('nav.cart') },
+    { to: '/profile', icon: User, label: t('nav.profile') },
   ];
 
   return (

@@ -2,8 +2,10 @@ import React from 'react';
 import { useCart } from '../context/CartContext';
 import { Trash2, Plus, Minus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const Cart = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
     const [paymentMethod, setPaymentMethod] = React.useState('cod');
@@ -15,9 +17,9 @@ const Cart = () => {
         return (
             <div className="empty-cart flex-center">
                 <div className="text-center">
-                    <h2>Your cart is empty 🛒</h2>
-                    <p>Looks like you haven't added anything yet.</p>
-                    <Link to="/" className="btn btn-primary mt-4">Start Shopping</Link>
+                    <h2>{t('cart.empty')} 🛒</h2>
+                    <p>{t('cart.emptySub')}</p>
+                    <Link to="/" className="btn btn-primary mt-4">{t('cart.startShopping')}</Link>
                 </div>
                 <style>{`
           .empty-cart { min-height: 80vh; flex-direction: column; padding: 20px; text-align: center; }
@@ -31,7 +33,7 @@ const Cart = () => {
 
     return (
         <div className="cart-page container">
-            <h2 className="page-title">Shopping Cart</h2>
+            <h2 className="page-title">{t('cart.title')}</h2>
 
             <div className="cart-list">
                 {cartItems.map(item => (
@@ -40,7 +42,7 @@ const Cart = () => {
                             <img src={item.image} alt={item.name} />
                         </div>
                         <div className="item-details">
-                            <h4>{item.name}</h4>
+                            <h4>{t(`products.${item.name}`, item.name)}</h4>
                             <p className="price">₹{item.price} / {item.unit}</p>
                         </div>
                         <div className="item-controls">
@@ -116,7 +118,7 @@ const Cart = () => {
 
                 <div className="divider"></div>
                 <div className="bill-row total">
-                    <span>Total</span>
+                    <span>{t('cart.total')}</span>
                     <span>₹{total}</span>
                 </div>
                 <button
@@ -127,7 +129,7 @@ const Cart = () => {
                         navigate('/order-success');
                     }}
                 >
-                    {paymentMethod === 'cod' ? 'Place Order' : 'Paid & Place Order'}
+                    {paymentMethod === 'cod' ? t('cart.checkout') : t('cart.toPay')}
                 </button>
             </div>
 
