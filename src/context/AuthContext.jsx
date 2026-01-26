@@ -17,9 +17,12 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
-    const login = (userData) => {
+    const login = (userData, token) => {
         setUser(userData);
         localStorage.setItem('user', JSON.stringify(userData));
+        if (token) {
+            localStorage.setItem('token', token);
+        }
     };
 
     const updateUser = (updates) => {
