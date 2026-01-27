@@ -5,19 +5,16 @@ import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, Fingerprint, ShoppingBag, Store, Eye, Shield } from 'lucide-react';
 import { BiometricService } from '../services/BiometricService';
 import GoogleSignInBtn from '../components/GoogleSignInBtn';
-import { useTranslation } from 'react-i18next';
 
 const Auth = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
-    const { t: _t } = useTranslation(); // Prefix with underscore to indicate intentionally unused
 
     // Steps: 'LOGIN', 'REGISTER', 'MANDATORY_BIOMETRIC_SETUP', 'BIOMETRIC_LOGIN'
     const [step, setStep] = useState('LOGIN');
     const [loading, setLoading] = useState(false);
     const [biometricAvailable, setBiometricAvailable] = useState(false);
     const [biometricTypes, setBiometricTypes] = useState([]);
-    const [requiresBiometric, setRequiresBiometric] = useState(false);
 
     // Form Data
     const [formData, setFormData] = useState({
@@ -44,7 +41,6 @@ const Auth = () => {
             if (avail) {
                 const types = await BiometricService.getBiometricTypes();
                 setBiometricTypes(types);
-                setRequiresBiometric(true); // Make biometric mandatory if available
             } else {
                 setError("Biometric authentication is not available on this device. Please use a device with fingerprint or face recognition support.");
             }
@@ -120,7 +116,7 @@ const Auth = () => {
         try {
             // First, check if user has biometric credentials
             const hasBiometric = await BiometricService.hasBiometricCredentials(formData.email);
-            
+
             if (!hasBiometric) {
                 setError('This account requires biometric authentication. Please contact support or create a new account.');
                 setLoading(false);
@@ -136,31 +132,6 @@ const Auth = () => {
         }
     };
 
-    const handleBiometricLogin = async () => {
-        if (!formData.email) {
-            setError('Please enter your email first to identify account.');
-            return;
-        }
-        setLoading(true);
-        setError('');
-
-        try {
-            // Perform biometric authentication
-            const { user, token } = await BiometricService.loginBiometric(formData.email);
-            
-            // Verify email matches (additional security check)
-            if (user.email !== formData.email) {
-                throw new Error('Email verification failed');
-            }
-            
-            login(user, token);
-            navigate('/');
-        } catch (err) {
-            setError(err.message || 'Biometric Login Failed');
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleCompleteBiometricLogin = async () => {
         setLoading(true);
@@ -171,12 +142,12 @@ const Auth = () => {
             const passwordRes = await fetch(`${API_URL}/api/auth/verify-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    email: formData.email, 
-                    password: formData.password 
+                body: JSON.stringify({
+                    email: formData.email,
+                    password: formData.password
                 })
             });
-            
+
             const passwordData = await passwordRes.json();
             if (!passwordData.success) {
                 throw new Error('Email and password verification failed');
@@ -184,7 +155,7 @@ const Auth = () => {
 
             // Then perform biometric authentication
             const { user, token } = await BiometricService.loginBiometric(formData.email);
-            
+
             login(user, token);
             navigate('/');
         } catch (err) {
@@ -213,29 +184,17 @@ const Auth = () => {
         }
     };
 
-    const handleBiometricSetup = async () => {
-        setLoading(true);
-        try {
-            const result = await BiometricService.registerBiometric(tempUser.token);
-            if (result.success) {
-                // Update user object to reflect registered creds
-                const updatedUser = { ...tempUser.user, biometricCredentials: [{ credentialId: 'new' }] }; // Mock update or fetch fresh
-                login(updatedUser, tempUser.token);
-                navigate('/');
-            } else {
-                setError('Biometric registration failed.');
-            }
-        } catch (err) {
-            setError('Biometric setup failed: ' + err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     // Handle Google Sign-In with mandatory biometric setup
     const handleGoogleSignIn = async (credentialResponse) => {
         setLoading(true);
         setError('');
+
+        if (!credentialResponse?.credential) {
+            setError('Google sign-in failed: No credential received');
+            setLoading(false);
+            return;
+        }
 
         try {
             const response = await fetch(`${API_URL}/api/auth/google/login`, {
@@ -248,6 +207,11 @@ const Auth = () => {
                     role: formData.role || 'buyer'
                 }),
             });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
 
             const data = await response.json();
 
@@ -268,7 +232,16 @@ const Auth = () => {
                 setError(data.message || 'Google sign-in failed');
             }
         } catch (err) {
-            setError('Google sign-in failed: ' + err.message);
+            // More specific error messages
+            if (err.message.includes('Failed to fetch')) {
+                setError('Unable to connect to server. Please check if the server is running and try again.');
+            } else if (err.message.includes('NetworkError')) {
+                setError('Network error. Please check your internet connection and try again.');
+            } else if (err.message.includes('CORS')) {
+                setError('Cross-origin request blocked. Please contact support.');
+            } else {
+                setError('Google sign-in failed: ' + err.message);
+            }
         } finally {
             setLoading(false);
         }
@@ -316,8 +289,8 @@ const Auth = () => {
                 <div className="mt-3">
                     <div className="biometric-info-box">
                         <Shield size={20} />
-                        <p><strong>Enhanced Security:</strong> This app requires biometric authentication. 
-                        After entering your credentials, you'll need to complete biometric verification.</p>
+                        <p><strong>Enhanced Security:</strong> This app requires biometric authentication.
+                            After entering your credentials, you'll need to complete biometric verification.</p>
                     </div>
                 </div>
             )}
@@ -332,6 +305,10 @@ const Auth = () => {
 
             <div className="social-auth">
                 <GoogleSignInBtn onCredentialResponse={handleGoogleSignIn} />
+
+
+
+
             </div>
         </div>
     );
@@ -387,6 +364,10 @@ const Auth = () => {
 
             <div className="social-auth">
                 <GoogleSignInBtn onCredentialResponse={handleGoogleSignIn} />
+
+
+
+
             </div>
         </form>
     );
@@ -401,7 +382,7 @@ const Auth = () => {
             <p className="subtitle">
                 Complete biometric authentication to access your account: <strong>{formData.email}</strong>
             </p>
-            
+
             <div className="security-info mb-3">
                 <Shield size={16} />
                 <span>Multi-factor authentication ensures your account security</span>
@@ -424,7 +405,7 @@ const Auth = () => {
             </div>
             <h2>Security Setup Required</h2>
             <p className="subtitle">
-                For your security, biometric authentication is mandatory for all accounts. 
+                For your security, biometric authentication is mandatory for all accounts.
                 Please set up {biometricTypes.join(' or ')} authentication to complete your registration.
             </p>
 
@@ -453,31 +434,10 @@ const Auth = () => {
         </div>
     );
 
-    const renderBiometricSetup = () => (
-        <div className="bio-setup-step text-center">
-            <div className="bio-icon-lg mb-3">
-                <Fingerprint size={64} color="var(--primary-green)" />
-            </div>
-            <h2>Secure your account</h2>
-            <p className="subtitle">
-                Enable {biometricTypes.length > 0
-                    ? biometricTypes.join(' or ')
-                    : 'biometric'
-                } authentication for faster and more secure access.
-            </p>
-
-            <button className="btn btn-primary w-100 mb-3" onClick={handleBiometricSetup} disabled={loading}>
-                {loading ? 'Setting up...' : `Enable ${biometricTypes[0] || 'Biometric'} Login`}
-            </button>
-
-            <p className="text-xs text-center text-muted">
-                Biometric authentication is required and cannot be skipped
-            </p>
-        </div>
-    );
-
     return (
         <div className="auth-page flex-center">
+
+
             <div className="auth-card card">
                 <div className="logo-area">🌿</div>
 
@@ -485,7 +445,6 @@ const Auth = () => {
                 {step === 'REGISTER' && renderRegister()}
                 {step === 'MANDATORY_BIOMETRIC_SETUP' && renderMandatoryBiometricSetup()}
                 {step === 'BIOMETRIC_LOGIN' && renderBiometricLogin()}
-                {step === 'SETUP_BIOMETRIC' && renderBiometricSetup()}
 
                 {error && <p className="error-msg text-center mt-3">{error}</p>}
             </div>

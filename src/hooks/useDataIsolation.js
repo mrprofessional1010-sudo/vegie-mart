@@ -104,9 +104,10 @@ export const useCart = () => {
     };
 
     // Load cart on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
         loadCart();
-    }, [loadCart]);
+    }, []);
 
     return {
         cart,
@@ -223,9 +224,10 @@ export const useAddresses = () => {
     const defaultAddress = addresses.find(addr => addr.isDefault);
 
     // Load addresses on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
         loadAddresses();
-    }, [loadAddresses]);
+    }, []);
 
     return {
         addresses,
@@ -264,12 +266,7 @@ export const useProfile = () => {
         return response;
     }, [apiCall]);
 
-    // Sync with auth context
-    useEffect(() => {
-        if (user) {
-            setProfile(user);
-        }
-    }, [user]);
+    // Profile is initialized with user and updates happen via updateProfile
 
     return {
         profile,

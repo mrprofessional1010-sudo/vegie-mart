@@ -1,0 +1,49 @@
+﻿
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\components\BiometricAuthDemo.jsx
+  7:12  error  'biometricTypes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\components\DataIsolationDemo.jsx
+  11:22  error  'updateProfile' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\components\ServerConnectionTest.jsx
+  43:19  error    'response' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+  73:8   warning  React Hook useEffect has a missing dependency: 'runTests'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\hooks\useDataIsolation.js
+  227:9   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  225 |     // Load addresses on mount
+  226 |     useEffect(() => {
+> 227 |         loadAddresses();
+      |         ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  228 |     }, [loadAddresses]);
+  229 |
+  230 |     return {  react-hooks/set-state-in-effect
+  270:13  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  268 |     useEffect(() => {
+  269 |         if (user) {
+> 270 |             setProfile(user);
+      |             ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  271 |         }
+  272 |     }, [user]);
+  273 |                   react-hooks/set-state-in-effect
+
+C:\Users\Sunil\OneDrive\Desktop\vegir mart web\src\pages\Auth.jsx
+   22:12  error  'requiresBiometric' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  141:11  error  'handleBiometricLogin' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+Γ£û 8 problems (7 errors, 1 warning)
+

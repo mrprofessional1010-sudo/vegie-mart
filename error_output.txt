@@ -1,0 +1,77 @@
+﻿[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 1076 modules transformed.
+node.exe : [31mΓ£ù[39m Build 
+failed in 1.53s
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo          : No 
+   tSpecified: ([31mΓ£ù[39m B  
+  uild failed in 1.53s:String)   
+  [], RemoteException
+    + FullyQualifiedErrorId : Na 
+   tiveCommandError
+ 
+[31merror during build:
+[31m[vite-plugin-pwa:build] 
+[plugin vite-plugin-pwa:build] 
+src/pages/Auth.jsx: There was an 
+error during the build:
+  Could not resolve 
+"../components/GoogleSignInBtn" 
+from "src/pages/Auth.jsx"
+Additionally, handling the error 
+in the 'buildEnd' hook caused 
+the following error:
+  Could not resolve 
+"../components/GoogleSignInBtn" 
+from "src/pages/Auth.jsx"[31m
+file: [36mC:/Users/Sunil/OneDriv
+e/Desktop/vegir mart 
+web/src/pages/Auth.jsx[31m
+    at getRollupError (file:///C:
+/Users/Sunil/OneDrive/Desktop/veg
+ir%20mart%20web/node_modules/roll
+up/dist/es/shared/parseAst.js:401
+:41)
+    at file:///C:/Users/Sunil/One
+Drive/Desktop/vegir%20mart%20web/
+node_modules/rollup/dist/es/share
+d/node-entry.js:23467:39
+    at async 
+catchUnfinishedHookActions (file:
+///C:/Users/Sunil/OneDrive/Deskto
+p/vegir%20mart%20web/node_modules
+/rollup/dist/es/shared/node-entry
+.js:22925:16)
+    at async rollupInternal (file
+:///C:/Users/Sunil/OneDrive/Deskt
+op/vegir%20mart%20web/node_module
+s/rollup/dist/es/shared/node-entr
+y.js:23450:5)
+    at async buildEnvironment (fi
+le:///C:/Users/Sunil/OneDrive/Des
+ktop/vegir%20mart%20web/node_modu
+les/vite/dist/node/chunks/config.
+js:33541:12)
+    at async Object.build (file:/
+//C:/Users/Sunil/OneDrive/Desktop
+/vegir%20mart%20web/node_modules/
+vite/dist/node/chunks/config.js:3
+3900:19)
+    at async Object.buildApp (fil
+e:///C:/Users/Sunil/OneDrive/Desk
+top/vegir%20mart%20web/node_modul
+es/vite/dist/node/chunks/config.j
+s:33897:153)
+    at async CAC.<anonymous> (fil
+e:///C:/Users/Sunil/OneDrive/Desk
+top/vegir%20mart%20web/node_modul
+es/vite/dist/node/cli.js:629:3)[
+39m

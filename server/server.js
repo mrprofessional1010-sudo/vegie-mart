@@ -11,15 +11,34 @@ const app = express();
 
 // Middleware
 app.use(cors({
-    origin: ['https://vegi-mart.netlify.app', 'http://localhost:5173', 'http://localhost:3000'],
-    credentials: true
+    origin: [
+        'https://vegi-mart.netlify.app',
+        'http://localhost:5173',
+        'http://localhost:3000',
+        'http://localhost:5174', // Additional Vite port
+        'http://127.0.0.1:5173'  // Alternative localhost
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
+
+// Add preflight handling
+app.options('*', cors());
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
 
 // Environment Variables
 const PORT = process.env.PORT || 5000;
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "708406310304-keaer54dmcjfq49onrs776e8v6iqhm5f.apps.googleusercontent.com";
 const JWT_SECRET = process.env.JWT_SECRET || 'secret_key_change_me_in_prod';
+
+// Validate required environment variables
+if (!CLIENT_ID) {
+    console.error('GOOGLE_CLIENT_ID is required');
+    process.exit(1);
+}
 
 const client = new OAuth2Client(CLIENT_ID);
 
@@ -38,12 +57,36 @@ app.use('/api/user', userRoutes);
 app.use('/api/orders', orderRoutes);
 
 app.get('/', (req, res) => {
-    res.send('Vegir Mart Backend is Running (MongoDB)');
+    res.json({
+        message: 'Vegir Mart Backend is Running (MongoDB)',
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        googleClientId: CLIENT_ID ? 'configured' : 'missing'
+    });
+});
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        services: {
+            mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+            googleAuth: CLIENT_ID ? 'configured' : 'missing'
+        }
+    });
 });
 
 // Google Auth Endpoint
 app.post('/api/auth/google/login', async (req, res) => {
     const { token, role } = req.body;
+
+    if (!token) {
+        return res.status(400).json({
+            success: false,
+            message: 'Google token is required'
+        });
+    }
 
     try {
         // 1. Verify Google Token
@@ -105,11 +148,34 @@ app.post('/api/auth/google/login', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Google Auth Error:', error);
-        res.status(401).json({
+        console.error('Google Auth Error:', error.message);
+
+        // More specific error handling
+        if (error.message.includes('Token used too early')) {
+            return res.status(401).json({
+                success: false,
+                message: 'Google token is not yet valid. Please try again.',
+            });
+        }
+
+        if (error.message.includes('Token used too late')) {
+            return res.status(401).json({
+                success: false,
+                message: 'Google token has expired. Please sign in again.',
+            });
+        }
+
+        if (error.message.includes('Invalid token')) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid Google token. Please try signing in again.',
+            });
+        }
+
+        res.status(500).json({
             success: false,
-            message: 'Authentication Failed: ' + error.message,
-            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+            message: 'Google authentication failed. Please try again.',
+            error: process.env.NODE_ENV === 'development' ? error.message : undefined
         });
     }
 });

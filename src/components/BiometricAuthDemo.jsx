@@ -4,7 +4,6 @@ import { Shield, Fingerprint, Eye, AlertTriangle, CheckCircle, XCircle } from 'l
 
 const BiometricAuthDemo = () => {
     const [biometricAvailable, setBiometricAvailable] = useState(false);
-    const [biometricTypes, setBiometricTypes] = useState([]);
     const [testResults, setTestResults] = useState({});
     const [loading, setLoading] = useState(false);
 
@@ -17,10 +16,9 @@ const BiometricAuthDemo = () => {
         try {
             const available = await BiometricService.isAvailable();
             setBiometricAvailable(available);
-            
+
             if (available) {
                 const types = await BiometricService.getBiometricTypes();
-                setBiometricTypes(types);
                 setTestResults(prev => ({
                     ...prev,
                     biometricSupport: { success: true, message: `Supported: ${types.join(', ')}` }
@@ -47,9 +45,9 @@ const BiometricAuthDemo = () => {
             const hasCredentials = await BiometricService.hasBiometricCredentials('test@example.com');
             setTestResults(prev => ({
                 ...prev,
-                credentialCheck: { 
-                    success: true, 
-                    message: hasCredentials ? 'User has biometric credentials' : 'User has no biometric credentials' 
+                credentialCheck: {
+                    success: true,
+                    message: hasCredentials ? 'User has biometric credentials' : 'User has no biometric credentials'
                 }
             }));
         } catch (error) {
@@ -68,8 +66,8 @@ const BiometricAuthDemo = () => {
             ...prev,
             httpsCheck: {
                 success: isSecure,
-                message: isSecure 
-                    ? 'HTTPS requirement satisfied' 
+                message: isSecure
+                    ? 'HTTPS requirement satisfied'
                     : 'HTTPS required for biometric authentication in production'
             }
         }));
@@ -78,7 +76,7 @@ const BiometricAuthDemo = () => {
     const testBrowserCompatibility = () => {
         const hasWebAuthn = !!window.PublicKeyCredential;
         const userAgent = navigator.userAgent.toLowerCase();
-        
+
         let browserInfo = 'Unknown browser';
         if (userAgent.includes('chrome')) browserInfo = 'Chrome';
         else if (userAgent.includes('firefox')) browserInfo = 'Firefox';
@@ -89,8 +87,8 @@ const BiometricAuthDemo = () => {
             ...prev,
             browserCheck: {
                 success: hasWebAuthn,
-                message: hasWebAuthn 
-                    ? `${browserInfo} supports WebAuthn` 
+                message: hasWebAuthn
+                    ? `${browserInfo} supports WebAuthn`
                     : `${browserInfo} does not support WebAuthn`
             }
         }));
@@ -105,10 +103,10 @@ const BiometricAuthDemo = () => {
 
     const TestResult = ({ result, title }) => {
         if (!result) return null;
-        
+
         const Icon = result.success ? CheckCircle : XCircle;
         const colorClass = result.success ? 'success' : 'error';
-        
+
         return (
             <div className={`test-result ${colorClass}`}>
                 <Icon size={16} />
@@ -149,8 +147,8 @@ const BiometricAuthDemo = () => {
             <div className="test-section">
                 <div className="test-header">
                     <h3>Compatibility Tests</h3>
-                    <button 
-                        className="btn btn-primary" 
+                    <button
+                        className="btn btn-primary"
                         onClick={runAllTests}
                         disabled={loading}
                     >
@@ -159,21 +157,21 @@ const BiometricAuthDemo = () => {
                 </div>
 
                 <div className="test-results">
-                    <TestResult 
-                        result={testResults.biometricSupport} 
-                        title="Biometric Support" 
+                    <TestResult
+                        result={testResults.biometricSupport}
+                        title="Biometric Support"
                     />
-                    <TestResult 
-                        result={testResults.browserCheck} 
-                        title="Browser Compatibility" 
+                    <TestResult
+                        result={testResults.browserCheck}
+                        title="Browser Compatibility"
                     />
-                    <TestResult 
-                        result={testResults.httpsCheck} 
-                        title="HTTPS Security" 
+                    <TestResult
+                        result={testResults.httpsCheck}
+                        title="HTTPS Security"
                     />
-                    <TestResult 
-                        result={testResults.credentialCheck} 
-                        title="Credential Check" 
+                    <TestResult
+                        result={testResults.credentialCheck}
+                        title="Credential Check"
                     />
                 </div>
             </div>
@@ -211,7 +209,7 @@ const BiometricAuthDemo = () => {
                     <div>
                         <h4>Device Not Compatible</h4>
                         <p>
-                            This device does not support biometric authentication. 
+                            This device does not support biometric authentication.
                             To use VegieMart, you'll need a device with:
                         </p>
                         <ul>

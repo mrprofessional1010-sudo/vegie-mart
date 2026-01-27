@@ -30,7 +30,7 @@ async function testAuthEndpoints() {
             })
         });
         const registerData = await registerResponse.json();
-        
+
         if (registerData.success) {
             console.log('✅ Registration successful');
             console.log('   User ID:', registerData.user.id);
@@ -54,12 +54,12 @@ async function testAuthEndpoints() {
             })
         });
         const loginData = await loginResponse.json();
-        
+
         if (loginData.success) {
             console.log('✅ Login successful');
             console.log('   User:', loginData.user.name);
             console.log('   Role:', loginData.user.role);
-            
+
             // Test 4: Biometric Check
             console.log('\n🔍 Testing Biometric Check...');
             const biometricResponse = await fetch(`${API_URL}/api/auth/biometric/check`, {
@@ -69,7 +69,7 @@ async function testAuthEndpoints() {
             });
             const biometricData = await biometricResponse.json();
             console.log('✅ Biometric check:', biometricData.hasCredentials ? 'Has credentials' : 'No credentials');
-            
+
         } else {
             console.log('⚠️  Login response:', loginData.message);
         }
@@ -79,7 +79,7 @@ async function testAuthEndpoints() {
 
     console.log('\n🎉 Authentication test completed!');
     console.log('\n📋 Next steps:');
-    console.log('   1. Set up your Google OAuth credentials');
+
     console.log('   2. Test the frontend authentication flow');
     console.log('   3. Test biometric authentication on HTTPS');
 }

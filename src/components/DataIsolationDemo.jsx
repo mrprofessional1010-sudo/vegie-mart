@@ -8,8 +8,8 @@ const DataIsolationDemo = () => {
     const { cart, cartTotals, addToCart, removeCartItem, loading: cartLoading } = useCart();
     const { orders, loadOrders, loading: ordersLoading } = useOrders();
     const { addresses, addAddress, loading: addressLoading } = useAddresses();
-    const { profile, updateProfile, loading: profileLoading } = useProfile();
-    
+    const { profile, loading: profileLoading } = useProfile();
+
     const [activeTab, setActiveTab] = useState('cart');
     const [newAddress, setNewAddress] = useState({
         name: '',
@@ -105,7 +105,7 @@ const DataIsolationDemo = () => {
                                 Add Sample Item
                             </button>
                         </div>
-                        
+
                         {cartLoading ? (
                             <p>Loading cart...</p>
                         ) : cart.length === 0 ? (
@@ -140,7 +140,7 @@ const DataIsolationDemo = () => {
                                 Refresh Orders
                             </button>
                         </div>
-                        
+
                         {ordersLoading ? (
                             <p>Loading orders...</p>
                         ) : orders.length === 0 ? (
@@ -165,7 +165,7 @@ const DataIsolationDemo = () => {
                         <div className="section-header">
                             <h3>Your Addresses (Isolated)</h3>
                         </div>
-                        
+
                         {addressLoading ? (
                             <p>Loading addresses...</p>
                         ) : (
@@ -179,49 +179,49 @@ const DataIsolationDemo = () => {
                                         {address.isDefault && <span className="default-badge">Default</span>}
                                     </div>
                                 ))}
-                                
+
                                 <form onSubmit={handleAddAddress} className="add-address-form">
                                     <h4>Add New Address</h4>
                                     <input
                                         type="text"
                                         placeholder="Name"
                                         value={newAddress.name}
-                                        onChange={(e) => setNewAddress({...newAddress, name: e.target.value})}
+                                        onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })}
                                         required
                                     />
                                     <input
                                         type="tel"
                                         placeholder="Phone"
                                         value={newAddress.phone}
-                                        onChange={(e) => setNewAddress({...newAddress, phone: e.target.value})}
+                                        onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
                                         required
                                     />
                                     <input
                                         type="text"
                                         placeholder="Street Address"
                                         value={newAddress.street}
-                                        onChange={(e) => setNewAddress({...newAddress, street: e.target.value})}
+                                        onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
                                         required
                                     />
                                     <input
                                         type="text"
                                         placeholder="City"
                                         value={newAddress.city}
-                                        onChange={(e) => setNewAddress({...newAddress, city: e.target.value})}
+                                        onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
                                         required
                                     />
                                     <input
                                         type="text"
                                         placeholder="State"
                                         value={newAddress.state}
-                                        onChange={(e) => setNewAddress({...newAddress, state: e.target.value})}
+                                        onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
                                         required
                                     />
                                     <input
                                         type="text"
                                         placeholder="Pincode"
                                         value={newAddress.pincode}
-                                        onChange={(e) => setNewAddress({...newAddress, pincode: e.target.value})}
+                                        onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })}
                                         required
                                     />
                                     <button type="submit" disabled={addressLoading}>
@@ -258,8 +258,8 @@ const DataIsolationDemo = () => {
             <div className="isolation-info">
                 <AlertCircle size={16} />
                 <p>
-                    <strong>Data Isolation:</strong> All data shown above is automatically filtered 
-                    to only show information belonging to the currently authenticated user. 
+                    <strong>Data Isolation:</strong> All data shown above is automatically filtered
+                    to only show information belonging to the currently authenticated user.
                     Other users cannot see or access this data.
                 </p>
             </div>

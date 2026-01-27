@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'r
 import { ThemeProvider } from './context/ThemeContext';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ProductProvider } from './context/ProductContext';
 
 import Home from './pages/Home';
 import Search from './pages/Search';
@@ -68,11 +69,6 @@ const AppContent = () => {
     </Router>
   );
 };
-
-import { ProductProvider } from './context/ProductContext';
-// ... existing imports ...
-
-// ... (keep all code until App function) ...
 
 function App() {
   return (
