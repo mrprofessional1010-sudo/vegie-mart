@@ -4,12 +4,21 @@ const UserSchema = new mongoose.Schema({
     googleId: {
         type: String,
         unique: true,
-        sparse: true // Allows users without googleId (e.g. phone users)
+        sparse: true
     },
     email: {
         type: String,
         required: true,
         unique: true
+    },
+    password: {
+        type: String,
+        required: function () { return this.authProvider === 'email'; }
+    },
+    authProvider: {
+        type: String,
+        enum: ['google', 'phone', 'email'],
+        default: 'email'
     },
     name: {
         type: String
@@ -30,11 +39,21 @@ const UserSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    authProvider: {
-        type: String,
-        enum: ['google', 'phone', 'email'],
-        default: 'email'
+    requiresBiometricAuth: {
+        type: Boolean,
+        default: false
     },
+    // Biometric Credentials (WebAuthn)
+    biometricCredentials: [{
+        credentialId: { type: String, required: true },
+        publicKey: { type: String, required: true }, // stored as base64
+        counter: { type: Number, default: 0 },
+        deviceInfo: String,
+        registeredAt: { type: Date, default: Date.now },
+        lastUsed: { type: Date }
+    }],
+    currentChallenge: { type: String }, // Temporary storage for WebAuthn challenge
+
     createdAt: {
         type: Date,
         default: Date.now
@@ -45,29 +64,31 @@ const UserSchema = new mongoose.Schema({
     },
     // Data Isolation Fields
     cart: [{
-        _id: false, // Don't create ID for subdoc if purely a container
-        id: String, // Allow frontend ID if passed, or rely on product ID
-        productId: { type: String }, // Storing as String/Number or potentially ObjectId if you have a Product model. 
-        // NOTE: If Product model exists, use: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }
-        // For now, using loose schema to match frontend data structure which might be simple ID
+        _id: false,
+        id: String,
+        productId: { type: String },
         name: String,
         price: Number,
         quantity: Number,
         unit: String,
-        image: String
+        image: String,
+        addedAt: { type: Date, default: Date.now }
     }],
     orders: [{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Order' // Assuming we will create an Order model later
+        ref: 'Order'
     }],
     addresses: [{
+        _id: false,
+        id: String,
         name: String,
         phone: String,
         street: String,
         city: String,
         state: String,
         pincode: String,
-        isDefault: { type: Boolean, default: false }
+        isDefault: { type: Boolean, default: false },
+        createdAt: { type: Date, default: Date.now }
     }]
 });
 

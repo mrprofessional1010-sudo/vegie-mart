@@ -20,7 +20,7 @@ const BottomNav = () => {
   return (
     <nav className="bottom-nav">
       <div className="nav-container">
-        {navItems.map(({ to, icon: Icon, label }) => (
+        {navItems.map(({ to, icon: Icon, label }) => ( // eslint-disable-line no-unused-vars
           <NavLink
             key={to}
             to={to}

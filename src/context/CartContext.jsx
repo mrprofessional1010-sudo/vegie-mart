@@ -1,17 +1,18 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useAuth } from './AuthContext';
 
 const CartContext = createContext();
 
-export const useCart = () => useContext(CartContext);
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export const CartProvider = ({ children }) => {
+    const { isAuthenticated } = useAuth();
     const [cartItems, setCartItems] = useState([]);
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
     // Helper to get token
-    const getToken = () => localStorage.getItem('token');
+    const getToken = useCallback(() => localStorage.getItem('token'), []);
 
-    // Fetch Cart on Load
+    // Fetch Cart on Load or Auth Change
     useEffect(() => {
         const fetchCart = async () => {
             const token = getToken();
@@ -22,6 +23,7 @@ export const CartProvider = ({ children }) => {
                 // but the prompt implies users logging in.
                 const stored = localStorage.getItem('cart');
                 if (stored) setCartItems(JSON.parse(stored));
+                else setCartItems([]); // Clear if no local
                 return;
             }
 
@@ -38,7 +40,7 @@ export const CartProvider = ({ children }) => {
             }
         };
         fetchCart();
-    }, []);
+    }, [isAuthenticated, getToken]); // Re-run when auth state changes
 
     // Sync to LocalStorage (Backup/Guest)
     useEffect(() => {
@@ -46,7 +48,7 @@ export const CartProvider = ({ children }) => {
         if (!getToken()) {
             localStorage.setItem('cart', JSON.stringify(cartItems));
         }
-    }, [cartItems]);
+    }, [cartItems, getToken]);
 
     const addToCart = async (product) => {
         const token = getToken();
@@ -72,7 +74,7 @@ export const CartProvider = ({ children }) => {
                     body: JSON.stringify({ item: { ...product, id: product.id, quantity: 1 } })
                 });
                 // Ideally, refetch or use response to ensure sync
-            } catch (e) {
+            } catch {
                 console.error("Cart Sync Error");
             }
         }
@@ -108,7 +110,7 @@ export const CartProvider = ({ children }) => {
                         'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify({ item: { id: productId, quantity: delta } })
-                }).catch(e => console.error(e));
+                }).catch(() => console.error("Cart sync error"));
             }
         }
     };
@@ -148,3 +150,6 @@ export const CartProvider = ({ children }) => {
         </CartContext.Provider>
     );
 };
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useCart = () => useContext(CartContext);

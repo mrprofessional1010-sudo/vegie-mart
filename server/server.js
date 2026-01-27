@@ -29,6 +29,14 @@ mongoose.connect(process.env.MONGODB_URI)
     .catch(err => console.error('MongoDB Connection Error:', err));
 
 // Routes
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+
+app.use('/api/auth', authRoutes);
+app.use('/api/user', userRoutes);
+app.use('/api/orders', orderRoutes);
+
 app.get('/', (req, res) => {
     res.send('Vegir Mart Backend is Running (MongoDB)');
 });
@@ -66,8 +74,9 @@ app.post('/api/auth/google/login', async (req, res) => {
                 name,
                 picture,
                 role: role || 'buyer',
-                isVerified: true,
-                authProvider: 'google'
+                isVerified: false, // Will be set to true after biometric setup
+                authProvider: 'google',
+                requiresBiometricAuth: true // Enforce biometric auth for Google users too
             });
             await user.save();
         }
@@ -89,6 +98,8 @@ app.post('/api/auth/google/login', async (req, res) => {
                 email: user.email,
                 picture: user.picture,
                 role: user.role,
+                biometricCredentials: user.biometricCredentials || [],
+                requiresBiometricAuth: user.requiresBiometricAuth || false,
                 isNewUser: false
             }
         });
@@ -103,9 +114,9 @@ app.post('/api/auth/google/login', async (req, res) => {
     }
 });
 
-// --- Protected Data Routes ---
+// --- Legacy Protected Data Routes (Deprecated - use /api/user routes instead) ---
 
-// Get User Cart
+// Get User Cart (Legacy - use /api/user/cart instead)
 app.get('/api/cart', authMiddleware, async (req, res) => {
     try {
         const user = await User.findById(req.userId);
@@ -118,13 +129,13 @@ app.get('/api/cart', authMiddleware, async (req, res) => {
     }
 });
 
-// Update Cart (Add/Update Item)
+// Update Cart (Legacy - use /api/user/cart/add instead)
 app.post('/api/cart', authMiddleware, async (req, res) => {
     try {
         const { item } = req.body; // Expects item object
         const user = await User.findById(req.userId);
 
-        // Logic: Check if exists, update qty, else push
+        // Data Isolation: Only modify current user's cart
         const existingItemIndex = user.cart.findIndex(c => c.id === item.id || c.productId === item.id);
 
         if (existingItemIndex > -1) {
@@ -148,10 +159,11 @@ app.post('/api/cart', authMiddleware, async (req, res) => {
     }
 });
 
-// Clear Cart
+// Clear Cart (Legacy - use /api/user/cart instead)
 app.delete('/api/cart', authMiddleware, async (req, res) => {
     try {
         const user = await User.findById(req.userId);
+        // Data Isolation: Only clear current user's cart
         user.cart = [];
         await user.save();
         res.json({ success: true, cart: [] });

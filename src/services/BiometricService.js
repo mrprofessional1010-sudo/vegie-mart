@@ -1,216 +1,155 @@
-/**
- * BiometricService.js
- * Simulates a backend for WebAuthn/Biometric Authentication.
- * Uses localStorage to store credentials (public keys) and user handles.
- * 
- * NOTE: In a real production app, all 'generateOptions' and 'verify' steps
- * MUST be performed on a secure server. This is a frontend-only simulation.
- */
+import { startRegistration, startAuthentication } from '@simplewebauthn/browser';
 
-const STORAGE_KEY_CREDENTIALS = 'webauthn_credentials';
-const STORAGE_KEY_USERS = 'webauthn_users';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export const BiometricService = {
-    // Check if biometric is available on this device
+    // Check if biometric is available
     isAvailable: async () => {
-        if (!window.PublicKeyCredential) return false;
+        if (!window.PublicKeyCredential) {
+            return false;
+        }
+        
         try {
-            return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        } catch (e) {
-            console.error(e);
+            // Check for platform authenticator (TouchID, FaceID, Windows Hello)
+            const available = await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+            return available;
+        } catch (error) {
+            console.warn('Biometric availability check failed:', error);
             return false;
         }
     },
 
-    // --- Registration (Sign Up) Flow ---
-
-    /**
-     * 1. Generate Registration Options
-     * Corresponds to: GET /auth/webauthn/register/challenge
-     */
-    generateRegistrationOptions: async (user, rpName = "VegieMart") => {
-        // Generate a random challenge
-        const challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
-
-        // Generate a user ID (handle) if not exists
-        let userId = user.id;
-        if (!userId) {
-            userId = crypto.randomUUID();
+    // Get available biometric types
+    getBiometricTypes: async () => {
+        const types = [];
+        
+        if (!await BiometricService.isAvailable()) {
+            return types;
         }
 
-        const options = {
-            challenge: challenge,
-            rp: {
-                name: rpName,
-                id: window.location.hostname // Must be current domain
-            },
-            user: {
-                id: new TextEncoder().encode(userId),
-                name: user.phone,
-                displayName: user.name || user.phone
-            },
-            pubKeyCredParams: [
-                { type: "public-key", alg: -7 }, // ES256
-                { type: "public-key", alg: -257 } // RS256
-            ],
-            authenticatorSelection: {
-                authenticatorAttachment: "platform", // Use built-in sensor (TouchID/FaceID)
-                userVerification: "required", // Require biometric check
-                requireResidentKey: false
-            },
-            timeout: 60000,
-            attestation: "direct" // In prod usually 'none' for privacy unless needed
-        };
+        // Check user agent for platform-specific biometrics
+        const userAgent = navigator.userAgent.toLowerCase();
+        
+        if (userAgent.includes('mac') || userAgent.includes('iphone') || userAgent.includes('ipad')) {
+            types.push('TouchID', 'FaceID');
+        } else if (userAgent.includes('windows')) {
+            types.push('Windows Hello');
+        } else if (userAgent.includes('android')) {
+            types.push('Fingerprint', 'Face Unlock');
+        } else {
+            types.push('Platform Authenticator');
+        }
 
-        return { options, challenge: arrayBufferToBase64(challenge), userId };
+        return types;
     },
 
-    /**
-     * 2. Verify Registration Response
-     * Corresponds to: POST /auth/webauthn/register/verify
-     */
-    verifyRegistration: async (credential, user, challengeBase64) => {
+    // --- Registration ---
+
+    registerBiometric: async (token) => {
         try {
-            // In a real backend, we would:
-            // 1. Verify challenge matches
-            // 2. Verify origin matches
-            // 3. Verify signature using attestation object
-            // 4. Store credentialId and publicKey
+            // 1. Get options from backend
+            const resp = await fetch(`${API_URL}/api/auth/biometric/register-options`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (!resp.ok) {
+                const error = await resp.json();
+                throw new Error(error.message || 'Failed to get registration options');
+            }
+            
+            const options = await resp.json();
 
-            // Here we verify simply and store mock data
-            const credentialId = credential.id;
+            // 2. Browser calls authenticator (supports both fingerprint and face recognition)
+            const registrationJSON = await startRegistration(options);
 
-            // Store mapping: Phone -> UserID & CredentialID
-            const users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '{}');
-            users[user.phone] = {
-                ...user,
-                credentialIds: [...(users[user.phone]?.credentialIds || []), credentialId]
-            };
+            // 3. Verify with backend
+            const verifyResp = await fetch(`${API_URL}/api/auth/biometric/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ response: registrationJSON })
+            });
 
-            // Store credential metadata (mock)
-            const credentials = JSON.parse(localStorage.getItem(STORAGE_KEY_CREDENTIALS) || '{}');
-            credentials[credentialId] = {
-                userId: user.id || user.phone, // Simplified
-                publicKey: 'mock_public_key_' + Date.now(),
-                counter: 0
-            };
+            if (!verifyResp.ok) {
+                const error = await verifyResp.json();
+                throw new Error(error.message || 'Biometric registration failed');
+            }
 
-            localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
-            localStorage.setItem(STORAGE_KEY_CREDENTIALS, JSON.stringify(credentials));
-
-            return { success: true };
-
+            const verification = await verifyResp.json();
+            return verification;
         } catch (error) {
-            console.error("Verification failed", error);
-            throw new Error("Registration verification failed");
+            console.error('Biometric registration error:', error);
+            throw error;
         }
     },
 
+    // --- Login ---
 
-    // --- Authentication (Login) Flow ---
+    loginBiometric: async (email) => {
+        try {
+            // 1. Get options
+            const resp = await fetch(`${API_URL}/api/auth/biometric/login-options`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
 
-    /**
-     * 1. Generate Authentication Options
-     * Corresponds to: GET /auth/webauthn/login/challenge
-     */
-    generateAuthenticationOptions: async (phone) => {
-        // Retrieve internal user ID from phone
-        const users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '{}');
-        const user = users[phone];
+            if (!resp.ok) {
+                const err = await resp.json();
+                throw new Error(err.message || 'User not found or no biometric credentials');
+            }
 
-        if (!user) {
-            throw new Error("User not found via WebAuthn record");
+            const options = await resp.json();
+
+            // 2. Browser calls authenticator (handles both fingerprint and face recognition)
+            const authJSON = await startAuthentication(options);
+
+            // 3. Verify
+            const verifyResp = await fetch(`${API_URL}/api/auth/biometric/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, response: authJSON })
+            });
+
+            if (!verifyResp.ok) {
+                const error = await verifyResp.json();
+                throw new Error(error.message || 'Biometric verification failed');
+            }
+
+            const verification = await verifyResp.json();
+            if (verification.success) {
+                return {
+                    user: verification.user,
+                    token: verification.token
+                };
+            } else {
+                throw new Error('Verification failed');
+            }
+        } catch (error) {
+            console.error('Biometric login error:', error);
+            throw error;
         }
-
-        const challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
-
-        const allowCredentials = user.credentialIds.map(id => ({
-            id: base64ToArrayBuffer(id), // Helper needed? ID is usually base64url or hex
-            type: 'public-key',
-            // transports: ['internal']
-        }));
-
-        // NOTE: Credential ID from browser is base64url encoded usually. 
-        // For simplicity in this mock, we might need to handle encoding carefully.
-        // Let's assume the ID stored was clean.
-
-        return {
-            challenge: challenge,
-            rpId: window.location.hostname,
-            allowCredentials: [], // Allow any linked to this RP if empty, or specific
-            // specific:
-            // allowCredentials:  ... (if implementing detailed matching)
-            // For "Usernameless" flow (resident key), allowCredentials can be empty.
-            // For specified user (phone known), we should filter.
-
-            // Simplified for this mock: allow user agent to find credentials for this RP
-            userVerification: "required",
-            timeout: 60000
-        };
     },
 
-    /**
-     * 2. Verify Authentication Response
-     * Corresponds to: POST /auth/webauthn/login/verify
-     */
-    verifyAuthentication: async (credential, phone) => {
-        // Verify challenge, signature, etc.
-        // Mock: just check if credential.id exists in our store
-        const credentials = JSON.parse(localStorage.getItem(STORAGE_KEY_CREDENTIALS) || '{}');
-        const storedCred = credentials[credential.id];
-
-        if (!storedCred) {
-            console.warn("Credential not found on server (mock)", credential.id);
-            // In real WebAuthn, if we didn't filter allowCredentials, we check if this cred belongs to user.
+    // Check if user has biometric credentials
+    hasBiometricCredentials: async (email) => {
+        try {
+            const resp = await fetch(`${API_URL}/api/auth/biometric/check`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            
+            if (resp.ok) {
+                const data = await resp.json();
+                return data.hasCredentials || false;
+            }
+            return false;
+        } catch (error) {
+            console.warn('Failed to check biometric credentials:', error);
+            return false;
         }
-
-        // Return the user data
-        const users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '{}');
-        return users[phone];
-    },
-    /**
-     * Helper: Check if user exists by phone
-     */
-    getUser: (phone) => {
-        const users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '{}');
-        return users[phone] || null;
     }
 };
-
-// --- Helpers ---
-
-// WebAuthn requires ArrayBuffers, JSON uses Base64. Helpers to convert.
-export function arrayBufferToBase64(buffer) {
-    let binary = '';
-    const bytes = new Uint8Array(buffer);
-    const len = bytes.byteLength;
-    for (let i = 0; i < len; i++) {
-        binary += String.fromCharCode(bytes[i]);
-    }
-    return window.btoa(binary);
-}
-
-export function base64ToArrayBuffer(base64) {
-    const binary_string = window.atob(base64);
-    const len = binary_string.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-        bytes[i] = binary_string.charCodeAt(i);
-    }
-    return bytes.buffer;
-}
-
-// Utility to convert Base64URL to Base64 (if needed, WebAuthn spec uses Base64URL)
-export function base64UrlToBase64(input) {
-    input = input
-        .replace(/-/g, '+')
-        .replace(/_/g, '/');
-    const pad = input.length % 4;
-    if (pad) {
-        if (pad === 1) { throw new Error('InvalidLengthError: Input base64url string is the wrong length to determine padding'); }
-        input += new Array(5 - pad).join('=');
-    }
-    return input;
-}

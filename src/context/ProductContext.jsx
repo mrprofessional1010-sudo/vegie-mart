@@ -1,21 +1,14 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { products as initialProducts } from '../data/products';
 
 const ProductContext = createContext();
 
-export const useProducts = () => useContext(ProductContext);
-
 export const ProductProvider = ({ children }) => {
-    const [allProducts, setAllProducts] = useState(initialProducts);
-
-    useEffect(() => {
-        // Load user added products from localStorage
+    const [allProducts, setAllProducts] = useState(() => {
         const savedProducts = localStorage.getItem('user_products');
-        if (savedProducts) {
-            const parsedProducts = JSON.parse(savedProducts);
-            setAllProducts([...initialProducts, ...parsedProducts]);
-        }
-    }, []);
+        const parsedProducts = savedProducts ? JSON.parse(savedProducts) : [];
+        return [...initialProducts, ...parsedProducts];
+    });
 
     const addProduct = (newProduct) => {
         // Create a new product object
@@ -48,3 +41,6 @@ export const ProductProvider = ({ children }) => {
         </ProductContext.Provider>
     );
 };
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useProducts = () => useContext(ProductContext);

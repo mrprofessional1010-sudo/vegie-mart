@@ -8,15 +8,15 @@ import { Search as SearchIcon } from 'lucide-react';
 const Search = () => {
   const { t } = useTranslation();
   const { products } = useProducts();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
 
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState(initialCategory);
 
   useEffect(() => {
-    setActiveCategory(searchParams.get('category') || 'all');
-  }, [searchParams]);
+    setActiveCategory(initialCategory);
+  }, [initialCategory]);
 
   const filteredProducts = products.filter(product => {
     if (!query) return false;
@@ -25,10 +25,7 @@ const Search = () => {
     return matchesQuery && matchesCategory;
   });
 
-  const handleCategoryClick = (catId) => {
-    setActiveCategory(catId);
-    setSearchParams({ category: catId });
-  };
+
 
   return (
     <div className="search-page pb-20">
